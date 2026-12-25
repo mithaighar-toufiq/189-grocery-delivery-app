@@ -1,0 +1,15 @@
+{
+  "name": "189-grocery-delivery-app",
+  "version": "1.0.0",
+  "description": "189 Grocery Delivery App (GharBasket) - Express REST API backend",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [],
+  "author": "MITHAIGHAR TOUFIQ",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

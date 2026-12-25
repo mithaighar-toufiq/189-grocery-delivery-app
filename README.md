@@ -1,43 +1,35 @@
-# #189 Grocery Delivery App - Advanced
-
-**GharBasket** - a grocery delivery storefront in plain HTML, CSS, and JavaScript. Open `index.html` directly in a browser (file:// works). No server, no CDN, no external assets, fonts, images, or APIs. Product artwork is inline SVG drawn per category.
+# 189 Grocery Delivery App (GharBasket)
 
 Built by MITHAIGHAR TOUFIQ
 
-## Honesty note - demo store
+Real Node.js backend (Express) for this project, serving the frontend from `public/` and a REST API backed by a JSON file store (`data.json`, auto-created with seed data on first run).
 
-This is a **demo store with sample products and sample prices in INR**. No real order is placed, no payment is taken, and nothing is delivered. Payment methods, coupons, delivery slots, GST, and order history are all simulated in the browser and labelled as demo in the UI. A banner at the top of the page and the footer repeat this.
-
-## Features
-
-- Sample catalog of 24 Indian grocery products across 7 categories (Vegetables, Fruits, Dairy and Eggs, Staples, Snacks, Beverages, Meat and Seafood), each with pack-size/weight variants, selling price, MRP, discount percent, veg/non-veg tag, rating, and stock
-- Search, category chips, veg-only and in-stock-only filters, and sorting by popularity, price, discount, or name
-- Quantity steppers and pack-size selection per product; out-of-stock products cannot be added; cart quantity is capped at available stock
-- Cart with editable quantities, line removal, and clear-cart
-- Bill math in INR: MRP total, product discount, subtotal, coupon discount, GST at a flat demo rate of 5%, delivery fee of Rs.40 (free at subtotal Rs.499 and above), grand total, and total savings
-- Demo coupons with validation: FRESH10 (10% off up to Rs.150, minimum subtotal Rs.299), FIRST50 (flat Rs.50 off, minimum Rs.499), FREEDEL (free delivery, minimum Rs.199); a coupon that no longer meets its minimum after cart edits shows how much more to add
-- Delivery slot picker for the next 4 days with 6 time slots per day; some slots are deterministically marked Full and cannot be picked
-- Checkout form validation: name, 10-digit Indian mobile starting with 6-9, city, 6-digit PIN code, and address, with inline error messages
-- Demo order placement with generated order ID, order history with item snapshots and bill breakup, reorder into cart, cancel demo order, delete single orders, and clear history
-- Add-your-own-product form (name, category, pack label, stock, price, MRP with MRP-not-below-price validation) and deletion of custom products; custom products also leave the cart when deleted
-- Header stats: products listed, cart value, demo order count, total saved across non-cancelled orders
-- All user-entered text is HTML-escaped before rendering
-- Persistence in localStorage (cart, coupon, orders, custom products), guarded with try/catch so the page still runs where storage is unavailable; stored data is shape-validated on load
-- Responsive layout for phone and desktop
+Demo store: sample products and prices in INR. No real order is placed and nothing is delivered.
 
 ## How to run
 
-Double-click `index.html`, or open it with any modern browser. Everything works offline.
+```bash
+npm install
+npm start
+```
 
-## Architecture
+Then open http://localhost:3000 in a browser. Set the `PORT` environment variable to use a different port, for example `PORT=4000 npm start`.
 
-- `index.html` - page structure: header stats, demo banner, four tabs (Shop, Cart and Checkout, Order History, Add Product), footer credit
-- `style.css` - green and cream storefront theme, card grid, cart/bill panels, responsive breakpoints
-- `script.js` - single IIFE: seed catalog, coupon and slot rules, pure bill computation, cart/order/custom-product state, rendering, validation, and guarded localStorage persistence
+## API endpoints
 
-## Honest limits
+- `GET /health` - health check
+- `GET /api/products` - list products (optional ?category=, ?search=, ?inStock=true)
+- `GET /api/products/:id` - one product
+- `POST /api/products` - body {name, category, unit, price, mrp, stock, veg} (duplicate name returns 409)
+- `PUT /api/products/:id` - update a product
+- `DELETE /api/products/:id` - delete a product
+- `GET /api/orders` - list orders (optional ?status= filter)
+- `GET /api/orders/:id` - one order
+- `POST /api/orders` - body {customerName, phone, address, items:[{productId, qty}]}; stock is checked (409 if insufficient) and decremented; delivery fee Rs.40, free at subtotal Rs.499 and above
+- `PATCH /api/orders/:id` - body {status}: placed -> packed -> out_for_delivery -> delivered, or cancelled (cancel restores stock, invalid move returns 409)
 
-- Sample data only: prices, stock, ratings, and slots are invented for demonstration and do not match any real store
-- GST is a flat 5% demo rate; real grocery GST varies by product
-- Stock is checked per cart line against the product's listed stock and is not decremented by demo orders
-- No accounts, no real payment gateway, no delivery tracking, no backend; data lives only in this browser's localStorage
+Invalid input returns 400, a missing record returns 404, and a conflicting state change returns 409. Errors are JSON: `{ "error": "..." }`.
+
+## Data store
+
+`data.json` is created automatically with seed data when the server first starts and is updated on every write. Delete it to reset to the seed data. It is gitignored, along with `node_modules/`.

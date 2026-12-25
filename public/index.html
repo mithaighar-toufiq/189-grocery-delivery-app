@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>#189 Grocery Delivery App - Advanced</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 14h4l3.2 20.4a3 3 0 0 0 3 2.6h17.9a3 3 0 0 0 3-2.4L41 20H13" fill="none" stroke="#f2b33d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="19" cy="42" r="2.6" fill="#f2b33d"/><circle cx="34" cy="42" r="2.6" fill="#f2b33d"/><path d="M24 6c1.8 2.6 1.8 5.2 0 7.8C22.2 11.2 22.2 8.6 24 6Z" fill="#7fc96b"/><path d="M17 9.5c2.9.4 4.9 2 6 4.5-2.9-.4-4.9-2-6-4.5Z" fill="#a8dd97"/></svg>
+    <div>
+      <h1>GharBasket</h1>
+      <p class="sub">#189 | Grocery Delivery App | <span class="lvl">Advanced</span></p>
+    </div>
+  </div>
+  <div class="head-stats">
+    <div><strong id="statCatalog">-</strong><span>Products listed</span></div>
+    <div><strong id="statCart">-</strong><span>Cart value (INR)</span></div>
+    <div><strong id="statOrders">-</strong><span>Demo orders</span></div>
+    <div><strong id="statSaved">-</strong><span>Total saved (INR)</span></div>
+  </div>
+</header>
+
+<div class="banner">Demo store with sample products and sample prices in INR. No real order is placed, no payment is taken, and nothing is delivered. Checkout, coupons, slots, and order history all run only in your browser.</div>
+
+<nav class="tabs" aria-label="Sections">
+  <button type="button" class="tab active" data-tab="shop">Shop</button>
+  <button type="button" class="tab" data-tab="checkout">Cart and Checkout <span id="cartBadge" class="badge">0</span></button>
+  <button type="button" class="tab" data-tab="orders">Order History</button>
+  <button type="button" class="tab" data-tab="add">Add Product</button>
+</nav>
+
+<main>
+  <section id="tab-shop" class="tabpane active">
+    <div class="toolbar">
+      <input id="search" type="search" placeholder="Search atta, milk, tomato..." aria-label="Search products">
+      <select id="sortSel" aria-label="Sort products">
+        <option value="popular">Sort: Popular</option>
+        <option value="priceAsc">Price: Low to High</option>
+        <option value="priceDesc">Price: High to Low</option>
+        <option value="discount">Discount: High to Low</option>
+        <option value="name">Name: A to Z</option>
+      </select>
+      <label class="chk"><input id="vegOnly" type="checkbox"> Veg only</label>
+      <label class="chk"><input id="stockOnly" type="checkbox"> In stock only</label>
+    </div>
+    <div id="catChips" class="chips" role="group" aria-label="Categories"></div>
+    <p id="resultCount" class="muted"></p>
+    <div id="grid" class="grid"></div>
+    <p id="gridEmpty" class="empty" hidden>No product matches. Try a different search or category.</p>
+  </section>
+
+  <section id="tab-checkout" class="tabpane">
+    <div class="two-col">
+      <div class="panel">
+        <div class="panel-head"><h2>Your Cart</h2>
+          <button type="button" id="btnClearCart" class="mini danger">Clear cart</button>
+        </div>
+        <div id="cartLines"></div>
+        <p id="cartEmpty" class="empty">Cart is empty. Add products from the Shop tab.</p>
+
+        <h3>Coupon (demo codes)</h3>
+        <p class="muted small">Try FRESH10 (10% off up to Rs.150, min Rs.299), FIRST50 (flat Rs.50 off, min Rs.499), or FREEDEL (free delivery, min Rs.199).</p>
+        <div class="coupon-row">
+          <input id="couponInput" type="text" placeholder="Enter coupon code" aria-label="Coupon code">
+          <button type="button" id="btnCoupon" class="btn secondary">Apply</button>
+          <button type="button" id="btnCouponRemove" class="btn ghost" hidden>Remove</button>
+        </div>
+        <p id="couponMsg" class="msg" role="status"></p>
+
+        <h3>Bill Summary (demo)</h3>
+        <table class="bill">
+          <tbody>
+            <tr><td>MRP total</td><td id="billMrp">Rs.0</td></tr>
+            <tr><td>Product discount</td><td id="billProdDisc">- Rs.0</td></tr>
+            <tr><td>Subtotal</td><td id="billSubtotal">Rs.0</td></tr>
+            <tr><td>Coupon discount</td><td id="billCoupon">- Rs.0</td></tr>
+            <tr><td>GST at 5% (demo rate)</td><td id="billGst">Rs.0</td></tr>
+            <tr><td>Delivery fee (free above Rs.499)</td><td id="billDelivery">Rs.0</td></tr>
+            <tr class="grand"><td>To pay (demo)</td><td id="billTotal">Rs.0</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="panel">
+        <h2>Delivery Slot and Details</h2>
+        <h3>Pick a slot</h3>
+        <div id="slotDays" class="chips"></div>
+        <div id="slotTimes" class="chips"></div>
+        <p id="slotMsg" class="msg" role="status"></p>
+
+        <form id="checkoutForm" novalidate>
+          <label>Full name
+            <input id="coName" type="text" autocomplete="name" placeholder="e.g. Toufiq M">
+            <span class="err" id="err-coName"></span>
+          </label>
+          <label>Mobile number (10 digits)
+            <input id="coMobile" type="tel" inputmode="numeric" maxlength="10" placeholder="e.g. 9876543210">
+            <span class="err" id="err-coMobile"></span>
+          </label>
+          <label>City
+            <select id="coCity">
+              <option value="">Select city</option>
+              <option>Anantapur</option><option>Bengaluru</option><option>Chennai</option>
+              <option>Delhi</option><option>Hyderabad</option><option>Kochi</option>
+              <option>Kolkata</option><option>Mumbai</option><option>Pune</option>
+            </select>
+            <span class="err" id="err-coCity"></span>
+          </label>
+          <label>PIN code (6 digits)
+            <input id="coPin" type="text" inputmode="numeric" maxlength="6" placeholder="e.g. 515411">
+            <span class="err" id="err-coPin"></span>
+          </label>
+          <label>Delivery address
+            <textarea id="coAddress" rows="3" placeholder="House no, street, landmark"></textarea>
+            <span class="err" id="err-coAddress"></span>
+          </label>
+          <fieldset>
+            <legend>Payment method (demo only, nothing is charged)</legend>
+            <label class="radio"><input type="radio" name="pay" value="UPI (demo)" checked> UPI (demo)</label>
+            <label class="radio"><input type="radio" name="pay" value="Card (demo)"> Card (demo)</label>
+            <label class="radio"><input type="radio" name="pay" value="Cash on Delivery (demo)"> Cash on Delivery (demo)</label>
+          </fieldset>
+          <p id="checkoutMsg" class="msg" role="status"></p>
+          <button type="submit" class="btn primary big">Place Demo Order</button>
+        </form>
+        <div id="orderSuccess" class="success" hidden></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-orders" class="tabpane">
+    <div class="panel">
+      <div class="panel-head"><h2>Order History (demo orders, this browser only)</h2>
+        <button type="button" id="btnClearOrders" class="mini danger">Clear history</button>
+      </div>
+      <div id="orderList"></div>
+      <p id="ordersEmpty" class="empty">No demo orders yet. Place one from Cart and Checkout.</p>
+    </div>
+  </section>
+
+  <section id="tab-add" class="tabpane">
+    <div class="panel narrow">
+      <h2>Add Your Own Product</h2>
+      <p class="muted">Custom products are saved in this browser and appear in the Shop tab. Sample catalog products cannot be deleted; your own can.</p>
+      <form id="addForm" novalidate>
+        <label>Product name
+          <input id="apName" type="text" placeholder="e.g. Homemade Mango Pickle">
+          <span class="err" id="err-apName"></span>
+        </label>
+        <label>Category
+          <select id="apCat"></select>
+          <span class="err" id="err-apCat"></span>
+        </label>
+        <div class="form-row">
+          <label>Pack label
+            <input id="apPack" type="text" placeholder="e.g. 500 g">
+            <span class="err" id="err-apPack"></span>
+          </label>
+          <label>Stock quantity
+            <input id="apStock" type="number" min="0" step="1" placeholder="e.g. 20">
+            <span class="err" id="err-apStock"></span>
+          </label>
+        </div>
+        <div class="form-row">
+          <label>Selling price (INR)
+            <input id="apPrice" type="number" min="1" step="1" placeholder="e.g. 149">
+            <span class="err" id="err-apPrice"></span>
+          </label>
+          <label>MRP (INR)
+            <input id="apMrp" type="number" min="1" step="1" placeholder="e.g. 199">
+            <span class="err" id="err-apMrp"></span>
+          </label>
+        </div>
+        <label class="chk"><input id="apVeg" type="checkbox" checked> Vegetarian</label>
+        <p id="addMsg" class="msg" role="status"></p>
+        <button type="submit" class="btn primary">Add Product</button>
+      </form>
+      <h3>Your custom products</h3>
+      <div id="customList"></div>
+      <p id="customEmpty" class="empty">None added yet.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>GharBasket is a demo grocery store. Sample data only - no real orders, payments, or deliveries.</p>
+  <p class="credit">Built by MITHAIGHAR TOUFIQ</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
